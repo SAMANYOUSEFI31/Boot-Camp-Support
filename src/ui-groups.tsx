@@ -683,7 +683,7 @@ function GroupMatrixView(props: { cohort: Cohort; group: Group; members: Partici
                   let cellIntent = null;
 
                   const attendees = group.dayParticipants?.[d.n];
-                  const attended = !attendees || attendees.includes(p.id);
+                  const attended = !attendees || attendees.includes(p.id) || !!hasRec;
                   if (isClosed && attended) {
                     const sc = Scoring.dayScore(p, rec, d);
                     content = Names.toPersianDigits(sc);

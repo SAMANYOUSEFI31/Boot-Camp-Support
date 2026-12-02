@@ -473,9 +473,15 @@ export function buildCohortMatrix(
       rawName: p.name,
       dayScores: mainDays.map((d) => {
         if (closed.indexOf(d.n) === -1) return null;
-        const attendees = group.dayParticipants?.[d.n];
-        if (attendees && !attendees.includes(p.id)) return null;
         const rec = (cohort.records && cohort.records[p.id] && cohort.records[p.id][d.n]) || null;
+        const hasRec = !!rec && (
+          rec.done != null ||
+          rec.hard != null ||
+          rec.special != null ||
+          (Array.isArray(rec.doneHabits) && rec.doneHabits.length > 0)
+        );
+        const attendees = group.dayParticipants?.[d.n];
+        if (attendees && !attendees.includes(p.id) && !hasRec) return null;
         return Scoring.dayScore(p, rec, d);
       }),
       totalScore: totals.totalScore,

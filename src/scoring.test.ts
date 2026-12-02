@@ -75,3 +75,33 @@ test('کار سخت تک‌سطحی (hardLevels: 1) در صورت انجام ۳ 
   assert.equal(Scoring.dayScore(participant, { done: 0, hard: 0, special: 0 }, singleDay), 0);
   assert.equal(Scoring.validateRecord(participant, { hard: 2 }, singleDay).valid, false);
 });
+
+test('رکورد ثبت‌شده در روز بسته‌شده حتی در صورت ناقص بودن dayParticipants در مجموع می‌آید', () => {
+  const days: DayConfig[] = [
+    { n: 1, type: 'main', hardLevels: 3, specialMission: true },
+    { n: 2, type: 'main', hardLevels: 3, specialMission: true },
+    { n: 3, type: 'main', hardLevels: 3, specialMission: true }
+  ];
+  const cohort = {
+    days,
+    records: {
+      p: {
+        1: { done: 4, doneHabits: [0, 2, 3, 4], hard: 3, special: 1 },
+        2: { done: 4, doneHabits: [0, 1, 2, 4], hard: 3, special: 1 },
+        3: { done: 5, doneHabits: [0, 1, 2, 3, 4], hard: 3, special: 1 }
+      }
+    }
+  };
+  const group = {
+    id: 'g4',
+    closedDays: [1, 2, 3],
+    dayParticipants: {
+      1: ['p'],
+      2: ['p'],
+      3: ['other_person']
+    }
+  };
+  const totals = Scoring.personTotals(participant, cohort, group, 3);
+  assert.equal(totals.totalScore, 27);
+  assert.equal(totals.closedDaysCount, 3);
+});
