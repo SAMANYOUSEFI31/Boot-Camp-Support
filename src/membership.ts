@@ -34,12 +34,7 @@ export function reconcileWarnings(c: Cohort): void {
       }
     }
     if (days.size || p.warningDays) p.warningDays = [...days].sort((a, b) => a - b);
-    const exhausted = membership(p).remaining === 0;
-    if (exhausted && (p.status === 'active' || p.expelledForWarnings)) {
-      p.status = 'left';
-      p.expelledForWarnings = true;
-    } else if (!exhausted && p.expelledForWarnings) {
-      p.status = 'active';
+    if (p.expelledForWarnings) {
       p.expelledForWarnings = false;
     }
   }

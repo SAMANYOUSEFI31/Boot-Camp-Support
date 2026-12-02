@@ -97,12 +97,11 @@ test('هر روز ناقص یک اخطار؛ بعد از سه اخطار خرو�
     Store.toggleCloseDay(c.id, 'g1', day, true);
     assert.equal(membership(p).warnings, day);
   }
-  assert.equal(p.status, 'left');
-  assert.equal(p.expelledForWarnings, true);
+  assert.equal(p.status, 'active');
   for (let day = 4; day <= 12; day++) {
     assert.throws(() => Store.recordPayment(c.id, p.id, 'life', 200000, day));
 
-    assert.equal(p.status, 'left');
+    assert.equal(p.status, 'active');
 
     assert.equal(membership(p).remaining, 0);
 
@@ -128,7 +127,7 @@ test('باز کردن و بستن روز اخطار تکراری نمی‌ساز
   const c = freshCohort();
   const p = c.participants[0];
   for (let day = 1; day <= 3; day++) Store.toggleCloseDay(c.id, 'g1', day, true);
-  assert.equal(p.status, 'left');
+  assert.equal(p.status, 'active');
   Store.toggleCloseDay(c.id, 'g1', 3, false);
   assert.equal(membership(p).warnings, 2);
   assert.equal(p.status, 'active');
@@ -184,5 +183,5 @@ test('پس از اصلاح روزهای قدیمی، خرید جان همچنا�
 
   assert.equal(membership(p).remaining, 0);
 
-  assert.equal(p.status, 'left');
+  assert.equal(p.status, 'active');
 });
