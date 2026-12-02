@@ -1138,8 +1138,7 @@ function ParticipantModal(props: {
         />
         <div className="bsh-field-wrap">
           <B.Select
-            label="وضعیت فرد"
-            disabled={!!participant.expelledForWarnings}
+            label="وضعیت فرد" 
             options={[
               { value: 'active', label: 'فعال' },
               { value: 'frozen', label: 'فریز' },

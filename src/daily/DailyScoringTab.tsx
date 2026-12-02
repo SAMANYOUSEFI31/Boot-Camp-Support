@@ -657,7 +657,7 @@ export function DailyScoringTab(props: { cohort: Cohort; toast?: Toast; onGoToGr
             setCloseDayModalOpen(false);
           }}
           title={'بستن روز ' + Names.toPersianDigits(selectedDayN)}
-          description="امتیاز و اخطار این روز نهایی می‌شود. باز کردن روز یا اصلاح عادت‌ها، اخطار و وضعیت خروج را دوباره محاسبه می‌کند؛ پرداخت‌های ثبت‌شده حذف نمی‌شوند."
+          description="امتیاز این روز نهایی می‌شود. وضعیت افراد فقط با تغییر دستی خودتان تغییر می‌کند و پرداخت‌های ثبت‌شده حذف نمی‌شوند."
           footer={
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-2)' }}>
               <B.Button
