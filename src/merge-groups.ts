@@ -495,6 +495,29 @@ export function mergeIntoCohort(
       if (JSON.stringify(participants) !== JSON.stringify(tg.dayParticipants[dayN])) stats.fieldsFilled++;
       tg.dayParticipants[dayN] = participants;
     }
+    if (tg.dayParticipants) {
+      for (const dayN of merged) {
+        if (!Array.isArray(tg.dayParticipants[dayN])) continue;
+        const recordedIds = cur.participants
+          .filter((cp) => cp.groupId === tg.id)
+          .map((cp) => cp.id)
+          .filter((pid) => {
+            const r = cur.records?.[pid]?.[dayN];
+            return !!r && (
+              r.done != null ||
+              r.hard != null ||
+              r.special != null ||
+              (Array.isArray(r.doneHabits) && r.doneHabits.length > 0)
+            );
+          });
+        if (recordedIds.length > 0) {
+          const nextList = [...new Set([...tg.dayParticipants[dayN], ...recordedIds])];
+          if (JSON.stringify(nextList) !== JSON.stringify(tg.dayParticipants[dayN])) {
+            tg.dayParticipants[dayN] = nextList;
+          }
+        }
+      }
+    }
   });
 
   for (const fp of file.participants.filter((p) => !p.groupId)) {

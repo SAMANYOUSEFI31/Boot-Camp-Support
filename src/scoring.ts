@@ -239,19 +239,29 @@ function personTotals(
   const days = cohort.days || [];
   const pRecords = (cohort.records && cohort.records[participant.id]) || {};
 
+  const hasMeaningfulRecord = (r: RecordInput | null | undefined): boolean => {
+    if (!r) return false;
+    if (r.done != null && r.done !== '') return true;
+    if (r.hard != null && r.hard !== '') return true;
+    if (r.special != null && r.special !== '') return true;
+    if (Array.isArray(r.doneHabits) && r.doneHabits.length > 0) return true;
+    return false;
+  };
+
   for (let i = 0; i < days.length; i++) {
     const dayCfg = days[i];
     if (dayCfg.type !== 'main') continue;
 
     // روز باید حتماً بسته شده باشد تا در مجموع تجمعی بیاید
     if (closedDays.indexOf(dayCfg.n) === -1) continue;
-    const attendees = group.dayParticipants?.[dayCfg.n];
-    if (attendees && !attendees.includes(participant.id)) continue;
-
     if (uptoDay != null && dayCfg.n > uptoDay) continue;
 
-    res.closedDaysCount++;
     const rec = pRecords[dayCfg.n] || null;
+    const hasRecordedDay = hasMeaningfulRecord(rec);
+    const attendees = group.dayParticipants?.[dayCfg.n];
+    if (attendees && !attendees.includes(participant.id) && !hasRecordedDay) continue;
+
+    res.closedDaysCount++;
 
     const sc = dayScore(participant, rec, dayCfg);
     const mx = dayMax(participant, dayCfg, rec);
