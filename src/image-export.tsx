@@ -6,10 +6,11 @@
 import { useState } from 'react';
 import { B } from './bushido';
 import { Names } from './names';
+import { Scoring } from './scoring';
 import { buildReportRows, cellText, columnTitle, visibleColumns } from './report-columns';
 import type { ReportColumn, ReportRow, ReportRowsData as ReportData } from './report-columns';
 import { Brand } from './brand';
-import type { Cohort, Group, Toast } from './types';
+import type { Cohort, DayConfig, Group, Toast } from './types';
 
 export interface ImagePart {
   partIndex: number;
@@ -224,8 +225,10 @@ function chunkArray<T>(items: T[], size: number): T[][] {
 
 /**
  * خلاصهٔ گروه برای ردیف بالای تصویر (بدون رتبه‌بندی)
+ * درصد گروه = مجموع امتیاز همان روز ÷ سقف کامل همان روز برای همهٔ اعضای فعال، بدون دونیت.
+ * عضو ثبت‌نشده صفر حساب می‌شود؛ در روز بدون امتیاز (گرم‌کردن/مرور) مقدار null است.
  */
-function getGroupSummary(rows: ReportRow[]) {
+function getGroupSummary(rows: ReportRow[], dayCfg: DayConfig) {
   const active = rows.filter(function (r) {
     return r.status !== 'frozen' && r.status !== 'left';
   });
@@ -235,17 +238,16 @@ function getGroupSummary(rows: ReportRow[]) {
   const perfect = registered.filter(function (r) {
     return (r.dayMax as number) > 0 && r.dayScore === r.dayMax;
   });
-  const avg = active.length
-    ? Math.round(
-        active.reduce(function (sum, r) {
-          return sum + (r.percent || 0);
-        }, 0) / active.length
-      )
-    : 0;
+  let earned = 0;
+  let max = 0;
+  active.forEach(function (r) {
+    earned += r.dayScore || 0;
+    max += Scoring.dayMax(r.participant, dayCfg, r.record);
+  });
   return {
     activeCount: active.length,
     registeredCount: registered.length,
-    avgPercent: avg,
+    avgPercent: max > 0 ? Math.round((earned / max) * 100) : null,
     perfectCount: perfect.length
   };
 }
@@ -699,10 +701,13 @@ function renderSingleCanvasPart(
   ctx.stroke();
 
   // ۲. ردیف خلاصه (کارت‌های مرتبط با اعضای گروه)
-  const sum = getGroupSummary(reportData.rows);
+  const sum = getGroupSummary(reportData.rows, reportData.dayCfg);
   const gap = T.s3;
   const cards = [
-    { value: Names.toPersianDigits(sum.avgPercent) + '٪', label: 'میانگین درصد گروه' },
+    {
+      value: sum.avgPercent == null ? '—' : Names.toPersianDigits(sum.avgPercent) + '٪',
+      label: 'میانگین درصد گروه'
+    },
     { value: Names.toPersianDigits(sum.perfectCount) + ' نفر', label: 'امتیاز کامل گرفتند' }
   ];
   const cardW = (width - 2 * tableX - (cards.length - 1) * gap) / cards.length;
